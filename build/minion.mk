@@ -413,13 +413,13 @@ define \n
 
 
 endef
-
+/ := $(\n)#'
 
 # Is $1 a "safe" arg to "rm -rf"?  (Catch accidental ".", "..", "/" etc.)
 _safeToClean = $(if $(filter-out . ..,$(subst /, ,$1)),$1)
 
 define _helpMessage
-Minion v1.2 usage:
+Minion v1.2.1 usage:
 
    make                     Build the target named "default"
    make GOALS...            Build the named goals
@@ -519,35 +519,35 @@ endef
 # SCAM source exports:
 . = $(if $(filter s%,$(flavor ~$(_self).$1)),$(value ~$(_self).$1),$(call _set,~$(_self).$1,$(if $(findstring s,$(flavor $(_self).$1)),$(foreach 0,&$(_self).$1,$(call or,$(call _cx,$1,$(_self)))),$(call $(if $(filter r%,$(flavor &$(_class).$1)),&$(_class).$1,$(call _fset,&$(_class).$1,$(call _cx,$1,$(or $(call _walk,$1,$(_class)),$(call _E1,$1,$2,)))))))))
 _? = $(_traceIn)$(call _traceOut,_? '$1',$(call $1,$2,$3,$4,$5,$6,$7,$8))
-_E0 = $(call _error,minion: Mal-formed instance name '$(_self)'$(\n)$(if $(filter $[%,$(_self)),No CLASS before '$[',$(if $(findstring $[,$(_self)),No '$]' at end,Unbalanced '$]'))$(\n)$(\n))
-_E1 = $(call _error,minion: Undefined property {$1}$(\n)on instance: $(_self)$(\n)$(if $3,via {inherit$(if $(findstring .$1=,$3=),, $1)} in:,$(if $2,during call to:))$(\n)$(\n)$(if $(or $3,$2),$(call _describeVar,$(if $3,$3,$(if $(filter &%,$2),$(word 1,$(call _walk,$(lastword $(subst .,. ,$2)),$(patsubst &%,%,$(word 1,$(subst ., .,$2))))).$(lastword $(subst .,. ,$2)),$2)),   ))$(\n)$(if $(filter u%,$(flavor $(_class).inherit)),$(\n) NOTE: $(_class).inherit is not defined!$(\n))$(\n))
-_EI = $(call _error,minion: Invalid target: '$1'$(\n)$(if $(filter %@,$1),Name ends in '@',References undefined variable '$(_ivar)')$(if $2,$(\n)Found while expanding $(if $(filter _BuildGoal$[%,$2),command line goal,$2))$(\n)$(\n))
+_E0 = $(call _error,minion: Mal-formed instance name '$(_self)'$/$(if $(filter $[%,$(_self)),No CLASS before '$[',$(if $(findstring $[,$(_self)),No '$]' at end,Unbalanced '$]'))$/$/)
+_E1 = $(call _error,minion: Undefined property {$1}$/on instance: $(_self)$/$(if $3,via {inherit$(if $(findstring .$1=,$3=),, $1)} in:,$(if $2,during call to:))$/$/$(if $(or $3,$2),$(call _describeVar,$(if $3,$3,$(if $(filter &%,$2),$(word 1,$(call _walk,$(lastword $(subst .,. ,$2)),$(patsubst &%,%,$(word 1,$(subst ., .,$2))))).$(lastword $(subst .,. ,$2)),$2)),   ))$/$(if $(filter u%,$(flavor $(_class).inherit)),$/ NOTE: $(_class).inherit is not defined!$/)$/)
+_EI = $(call _error,minion: Invalid target: '$1'$/$(if $(filter %@,$1),Name ends in '@',References undefined variable '$(_ivar)')$(if $2,$/Found while expanding $(if $(filter _BuildGoal$[%,$2),command line goal,$2))$/$/)
 _arg1 = $(word 1,$(_args))
-_argError = $(call _error,minion: Argument '$(subst `,,$1)' is mal-formed:$(\n)   $(subst `,,$(subst `$], *$]* ,$(subst `$[, *$[*,$1)))$(\n)$(if $C,during evaluation of $C($A))$(\n)$(\n))
+_argError = $(call _error,minion: Argument '$(subst `,,$1)' is mal-formed:$/   $(subst `,,$(subst `$], *$]* ,$(subst `$[, *$[*,$1)))$/$(if $C,during evaluation of $C($A))$/$/)
 _argGroup = $(if $(findstring `$[,$(subst $],$[,$1)),$(if $(findstring $1,$2),$(_argError),$(call _argGroup,$(subst $(\s),,$(foreach w,$(subst $(\s) `$],$]` ,$(patsubst `$[%,`$[% ,$(subst `$], `$],$(subst `$[, `$[,$1)))),$(if $(filter %`,$w),$(subst `,,$w),$w))),$1)),$1)
 _argHash = $(if $(or $(findstring $[,$1),$(findstring $],$1),$(findstring :,$1)),$(or $(value *h$1),$(call _set,*h$1,$(_argHash2))),:$(subst $;, :,$1))
-_argHash2 = $(subst `,,$(foreach w,$(subst $(if ,,`,), ,$(call _argGroup,$(subst :,`:,$(subst $;,$(if ,,`,),$(subst $],`$],$(subst $[,`$[,$1)))))),$(if $(findstring `:,$w),,:)$w))
+_argHash2 = $(subst `,,$(foreach w,$(subst `$;, ,$(call _argGroup,$(subst :,`:,$(subst $;,`$;,$(subst $],`$],$(subst $[,`$[,$1)))))),$(if $(findstring `:,$w),,:)$w))
 _argText = $(patsubst $(_class)(%),%,$(_self))
 _args = $(call _hashGet,$(call _argHash,$(patsubst $(_class)(%),%,$(_self))))
-_badAuto = $(call _error,minion: Unsafe expansion$(\n)$$$$$1 was evaluated prior to rule processing$(\n)during evaluation of $(if $(filter &%,$2),$(word 1,$(patsubst &%,%,$2)),$$(call $2,...))$(if $(_self), in context of $(_self)))
+_badAuto = $(call _error,minion: Unsafe expansion$/$$$$$1 was evaluated prior to rule processing$/during evaluation of $(if $(filter &%,$2),$(word 1,$(patsubst &%,%,$2)),$$(call $2,...))$(if $(_self), in context of $(_self)))
 _buildGoalID = $(if $(or $(_isInstance),$(_isIndirect)),_BuildGoal($1),$(if $(if $(findstring $].,$1),$(filter-out . %$],$(subst $],$] ,$1))),_HelpGoal($1),$(_isAlias)))
 _chain = $(if $1,$(call _chain,$(_chp+),$2 $(word 1,$1)),$(filter %,$2))
-_checkValue = $(\n)ifneq "$(call _qesc,$2)" "$3"$(\n)  $$(info minion: $$$3 has changed!)$(\n)  $1: $$(_forceTarget)$(\n)endif$(\n)
+_checkValue = $/ifneq "$(call _qesc,$2)" "$3"$/  $$(info minion: $$$3 has changed!)$/  $1: $$(_forceTarget)$/endif$/
 _chp+ = $(if $(findstring $[,$1),$(filter-out |%,$(subst $[, |,$1)),$(filter-out =%,$($(word 1,$1).inherit) =$1))
 _cx = $(foreach w,$(word 1,$2).$1,$(if $(filter s%,$(flavor $w)),$(subst $$,$$$$,$(value $w)),$(if $(findstring {,$(subst },{,$(value $w))),$(call _cxb1,$(value $w),$1,$2,$w),$(value $w))))
 _cxD = $(subst $(\t),!+,$(subst $(\s),!0,$(subst !,!1,$1)))
 _cxInherit = $(call _cxMemo,$1,$(or $(call _walk,$1,$(call _chp+,$2)),$(call _E1,$1,,$3)))
 _cxMemo = $(if $(filter r%,$(flavor &$2.$1)),&$2.$1,$(call _fset,&$2.$1,$(call _cx,$1,$2)))
-_cxNest = $(if $(findstring !@,$1),$(subst $(if ,,!@,),$$;,$(call _cxNest2,$(subst !@$],!@$] ,$(subst !@$[, !@$[,$1)))),$1)
+_cxNest = $(if $(findstring !@,$1),$(subst !@$;,$$;,$(call _cxNest2,$(subst !@$],!@$] ,$(subst !@$[, !@$[,$1)))),$1)
 _cxNest2 = $(if $(filter !@(%!@),$1),$(call _cxNest2,$(subst !@$],!@$] ,$(subst !@$[, !@$[,$(subst $(\s),,$(foreach w,$1,$(if $(filter !@(%!@),$w), $(subst !@,,$w) ,$w)))))),$(if $(findstring !@$[,$(subst !@$],!@$[,$1)),,$(word 1,$1)))
 _cxU = $(subst !1,!,$(subst !0, ,$(subst !+,	,$1)))
-_cxb1 = $(call _cxU,$(subst !@,,$(subst $(\s),,$(call _cxb2,$(patsubst !@{%!@},$$(call!0.,%,$$0),$(subst !@{inherit!,!@{inherit !,$(subst $(\s)!@},!@} ,$(subst !, !,$(subst !@{!@},$$(_self),$(subst !0!@},!0},$(subst !@{!0,{!0,$(subst $$!@},},$(subst $$!@{,{,$(subst $$$$,$$$$ ,$(subst },!@},$(subst {,!@{,$(subst $],!@$],$(subst $[,!@$[,$(subst $;,$(if ,,!@,),$(subst .,!@.,$(_cxD))))))))))))))))),$2,$3,$4))))
+_cxb1 = $(call _cxU,$(subst !@,,$(subst $(\s),,$(call _cxb2,$(patsubst !@{%!@},$$(call!0.,%,$$0),$(subst !@{inherit!,!@{inherit !,$(subst $(\s)!@},!@} ,$(subst !, !,$(subst !@{!@},$$(_self),$(subst !0!@},!0},$(subst !@{!0,{!0,$(subst $$!@},},$(subst $$!@{,{,$(subst $$$$,$$$$ ,$(subst },!@},$(subst {,!@{,$(subst $],!@$],$(subst $[,!@$[,$(subst $;,!@$;,$(subst .,!@.,$(_cxD))))))))))))))))),$2,$3,$4))))
 _cxb2 = $(if $(findstring !@{,$(subst !@},!@{,$1)),$(call _cxb3,$(foreach w,$(subst !@},!@} ,$(subst !@{, !@{,$(subst $(\s),,$1))),$(if $(filter !@{inherit!@} !@{inherit!0%!@},$w),$$(call!0$(call _cxD,$(call _cxInherit,$(if $(filter !@{inherit!@},$w),$(call _cxD,$2),$(if $(findstring !,$(or $(patsubst !@{inherit!0%!@},%,$w),!)),$(call _cxbError,IN,$w,$4,$2),$(patsubst !@{inherit!0%!@},%,$w))),$3,$4))),$w)),$2,$3,$4),$1)
 _cxb3 = $(if $(filter !@{%!@},$1),$(call _cxb3,$(subst !@},!@} ,$(subst !@{, !@{,$(subst $(\s),,$(foreach w,$1,$(or $(filter-out !@{%!@},$w),$(foreach x,$(or $(call _cxNest,$(patsubst !@{%!@},%,$w)),$(call _cxbError,UP,$w,$4,$2)),$(if $(findstring !@.,$x),$(if $(filter !@.% %!@.,$x),$(call _cxbError,G1,$w,$4,$2),$(if $(word 3,$(subst !@.,. .,$x)),$(call _cxbError,G2,$w,$4,$2),$$(call!0get,$(word 2,$(subst !@., ,$x)),$(word 1,$(subst !@., ,$x))))),$$(call!0.,$x,$$0)))))))),$2,$3,$4),$(if $(findstring !@{,$(subst !@},!@{,$1)),$(call _cxbError,UB,$(_cxbUB),$4,$2),$1))
-_cxbError = $(call _error,minion: Error in property definition$(\n)$(subst @,$(call _cxU,$(subst !@,,$(subst $(\s),,$2))),$(call _cxU,$(patsubst $1!=%,%,$(filter $1%,UP!=Unbalanced!0parentheses!0within!0{...} UB!=Unbalanced!0"{"!0or!0"}"!0in!0definition G1!=Empty!0ID!0or!0PROP!0in!0{ID.PROP} G2!=Too!0many!0"."!0characters!0in!0{ID.PROP} IN!=Unexpected!0characters!0in!0{inherit...}))))$(\n)$(\n)   in: $3 = $(value $3)$(\n)$(if $(findstring $(call _cxU,$(subst !@,,$(subst $(\s),,$2))),$(value $3)),   at: $(call _cxU,$(subst !@,,$(subst $(\s),,$2)))$(\n))$(\n)when evaluating: $(_self).$4$(\n)$(\n))
+_cxbError = $(call _error,minion: Error in property definition$/$(subst @,$(call _cxU,$(subst !@,,$(subst $(\s),,$2))),$(call _cxU,$(patsubst $1!=%,%,$(filter $1%,UP!=Unbalanced!0parentheses!0within!0{...} UB!=Unbalanced!0"{"!0or!0"}"!0in!0definition G1!=Empty!0ID!0or!0PROP!0in!0{ID.PROP} G2!=Too!0many!0"."!0characters!0in!0{ID.PROP} IN!=Unexpected!0characters!0in!0{inherit...}))))$/$/   in: $3 = $(value $3)$/$(if $(findstring $(call _cxU,$(subst !@,,$(subst $(\s),,$2))),$(value $3)),   at: $(call _cxU,$(subst !@,,$(subst $(\s),,$2)))$/)$/when evaluating: $(_self).$4$/$/)
 _cxbUB = $(firstword $(filter !@{% %!@},$(subst !@},!@} ,$(subst !@{, !@{,$1))))
-_describeProp = $(if $1,$(if $(filter u%,$(flavor $(word 1,$1).$2)),$(call _describeProp,$(_chp+),$2),$(call _describeVar,$(word 1,$1).$2,   )$(\n)$(if $(and $(filter r%,$(flavor $(word 1,$1).$2)),$(findstring {inherit},$(value $(word 1,$1).$2))),$(\n)...wherein {inherit} references:$(\n)$(\n)$(call _describeProp,$(_chp+),$2))),   <missing definition!>$(\n))
-_describeVar = $2$(if $(filter r%,$(flavor $1)),$(if $(findstring $(\n),$(value $1)),$(subst $(\n),$(\n)$2,define $1$(\n)$(value $1)$(\n)endef),$1 = $(value $1)),$1 := $(subst $(\n),$$(\n),$(subst $$,$$$$,$(value $1))))
+_describeProp = $(if $1,$(if $(filter u%,$(flavor $(word 1,$1).$2)),$(call _describeProp,$(_chp+),$2),$(call _describeVar,$(word 1,$1).$2,   )$/$(if $(and $(filter r%,$(flavor $(word 1,$1).$2)),$(findstring {inherit},$(value $(word 1,$1).$2))),$/...wherein {inherit} references:$/$/$(call _describeProp,$(_chp+),$2))),   <missing definition!>$/)
+_describeVar = $2$(if $(filter r%,$(flavor $1)),$(if $(findstring $/,$(value $1)),$(subst $/,$/$2,define $1$/$(value $1)$/endef),$1 = $(value $1)),$1 := $(subst $/,$$(\n),$(subst $$,$$$$,$(value $1))))
 _eq? = $(findstring $(subst $20,1,$10),1)
 _error = $(error $1)
 _escape = $(subst $;,$$;,$(subst $[,$$[,$(subst $],$$],$(subst $$,$$$$,$1))))
@@ -555,11 +555,11 @@ _eval = $(eval $1)
 _evalRules = $(foreach w,$(call _noCollision,$(call _rollupEx,$(sort $(_isInstance)),$2)),$(call _eval,$(call get,rule,$w),$w))
 _expand = $(call _expandX,$1,$(_self).$2)
 _expandX = $(foreach w,$1,$(or $(filter %$],$w),$(if $(findstring @,$w),$(foreach x,$(or $(call _ivar,$w),=@),$(patsubst %,$(if $(filter @%,$w),%,$(subst $(\s),,$(filter %( %% ),$(subst @,$[ ,$w) % $(subst @, $] ,$w)))),$(if $(findstring *,$x),$(call _wildcard,$x),$(if $(filter u%,$(flavor $x)),$(call _EI,$w,$2),$(call _expandX,$($x),$x))))),$(or $(if $(filter f% o%,$(origin $w)),Alias($w)),$w))))
-_fmtList = $(if $(word 1,$1),$(subst $(\s),$(\n)   , $(strip $1)),none)
+_fmtList = $(if $(word 1,$1),$(subst $(\s),$/   , $(strip $1)),none)
 _fsClean = $(subst /,-,$(subst *,-,$(subst :,-,$(subst ~,-,$(subst $;,-,$(subst $[,_,$(subst $],,$1)))))))
-_fset = $(eval $$1 = $(if $(filter 1,$(word 1,1$20)),$$(or ))$(subst \#,$$(\H),$(subst $(\n),$$(\n),$2)))$1
+_fset = $(eval $$1 = $(if $(filter 1,$(word 1,1$20)),$$(or ))$(subst \#,$$(\H),$(subst $/,$$(\n),$2)))$1
 _fswap = $(if $(_fset),)$3
-_graph = $(if $4,$(call _graph,$1,$2,$3,$(wordlist 2,99999999,$4),$(subst ``,` ,$(filter-out %9,$(subst `  ,``,$(patsubst `,` ,$(subst `$(word 1,$4)`,`,$5) `$(subst $(\s),,$(addsuffix `,$(call $1,$3,$(word 1,$4)))) 9)))),$6$(foreach w,$5,$(if $(filter `,$w), ,|)  )$(\n)$(foreach w,$5,$(if $(findstring `$(word 1,$4)`,$w),+->,$(if $(filter `,$w), ,|)  ))$(if $5, )$(call $2,$3,$(word 1,$4))$(\n)),$6)
+_graph = $(if $4,$(call _graph,$1,$2,$3,$(wordlist 2,99999999,$4),$(subst ``,` ,$(filter-out %9,$(subst `  ,``,$(patsubst `,` ,$(subst `$(word 1,$4)`,`,$5) `$(subst $(\s),,$(addsuffix `,$(call $1,$3,$(word 1,$4)))) 9)))),$6$(foreach w,$5,$(if $(filter `,$w), ,|)  )$/$(foreach w,$5,$(if $(findstring `$(word 1,$4)`,$w),+->,$(if $(filter `,$w), ,|)  ))$(if $5, )$(call $2,$3,$(word 1,$4))$/),$6)
 _graphDeps = $(call _graph,$1,$2,$3,$(call _traverse,$1,$3,$4))
 _group = $(if $1,$(subst | ,|0,$(subst ||,,$(join $(subst |,|1,$1),$(subst $(patsubst %,|,$(wordlist 1,$2,$1)),$(patsubst %,|,$(wordlist 1,$2,$1))|,$(patsubst %,|,$1))) )))
 _hasProperty = $(if $(strip $(foreach w,$(call _chain,$2),$(findstring s,$(flavor $w.$1)))),1)
@@ -567,14 +567,14 @@ _hashGet = $(patsubst $2:%,%,$(filter $2:%,$1))
 _help! = $(info $(call _helpOn$(_helpType),$1))
 _helpCC = $(call _chp+,$2)
 _helpCN = $2
-_helpDeps = Direct dependencies: $(call _fmtList,$(call get,needs,$1))$(\n)$(\n)Indirect dependencies: $(call _fmtList,$(filter-out $(call get,needs,$1),$(call _rollup,$(call get,needs,$1))))
-_helpOnAlias = "$1" is an alias for $(_isAlias).$(\n)$(\n)It is defined by:$(\n)   $(call _describeVar,$1)$(\n)$(\n)$(call _helpDeps,$(_isAlias))$(\n)$(\n)It generates the following rule: $(call _qvn,$(call get,rule,$(_isAlias)))
-_helpOnClass = Class $1 inherits from these other classes:$(\n)$(\n)$(call _graphDeps,_helpCC,_helpCN,,$1)
-_helpOnIndirect = "$1" is an indirection on the following $(if $(findstring *,$(_ivar)),wildcard:$(\n)$(\n)   $(_ivar),variable:$(\n)$(\n)   $(call _describeVar,$(_ivar)))$(\n)$(\n)It expands to the following targets: $(call _fmtList,$(call _expand,$1))$(\n)
-_helpOnInstance = $1 is an instance.$(\n)$(\n){out} = $(call get,out,$1)$(\n)$(\n)$(if $(call _hasProperty,command,$1),Command: $(call _qvn,$(subst $(\e),$$,$(subst $$,$$$$,$(call get,command,$1)))),{rule} = $(call _qvn,$(call get,rule,$1)))$(\n)$(\n)$(call _helpDeps,$1)$(\n)
-_helpOnInvalidClass = "$1" looks like an instance with an invalid class name;$(\n)`$$$(filter-out |% %$],$(subst $[, |,$(filter %$],$1))).inherit` is not defined.  Perhaps a typo?$(\n)
-_helpOnOther = Target $1 is not generated by Minion.  It may be a source$(\n)file or a target defined by a rule in the Makefile.
-_helpOnProperty = $(foreach w,$(patsubst .%,%,$(if $(findstring $].,$1),$(filter-out . %$],$(subst $],$] ,$1)))),$(foreach x,$(patsubst %.$w,%,$1),$(if $(call _info,$x inherits from: $(call _chain,$(filter-out |% %$],$(subst $[, |,$(filter %$],$x))))$(\n)$(\n){$w} $(if $(call _hasProperty,$w,$x),is defined by:$(\n)$(\n)$(call _describeProp,$x,$w),is not defined!)),)$(if $(if $(call _fswap,_error,$(call _fswap,_error,$$(call _set,*err*,$$(or $$1,-)),$(value _error)),$(call get,$w,$x)),)$(*err*),Its evaluation results in an error:$(\n)$(*err*),Its value is: $(call _qv,$(call get,$w,$x)))$(\n)$(\n)))
+_helpDeps = Direct dependencies: $(call _fmtList,$(call get,needs,$1))$/$/Indirect dependencies: $(call _fmtList,$(filter-out $(call get,needs,$1),$(call _rollup,$(call get,needs,$1))))
+_helpOnAlias = "$1" is an alias for $(_isAlias).$/$/It is defined by:$/   $(call _describeVar,$1)$/$/$(call _helpDeps,$(_isAlias))$/$/It generates the following rule: $(call _qvn,$(call get,rule,$(_isAlias)))
+_helpOnClass = Class $1 inherits from these other classes:$/$/$(call _graphDeps,_helpCC,_helpCN,,$1)
+_helpOnIndirect = "$1" is an indirection on the following $(if $(findstring *,$(_ivar)),wildcard:$/$/   $(_ivar),variable:$/$/   $(call _describeVar,$(_ivar)))$/$/It expands to the following targets: $(call _fmtList,$(call _expand,$1))$/
+_helpOnInstance = $1 is an instance.$/$/{out} = $(call get,out,$1)$/$/$(if $(call _hasProperty,command,$1),Command: $(call _qvn,$(subst $(\e),$$,$(subst $$,$$$$,$(call get,command,$1)))),{rule} = $(call _qvn,$(call get,rule,$1)))$/$/$(call _helpDeps,$1)$/
+_helpOnInvalidClass = "$1" looks like an instance with an invalid class name;$/`$$$(filter-out |% %$],$(subst $[, |,$(filter %$],$1))).inherit` is not defined.  Perhaps a typo?$/
+_helpOnOther = Target $1 is not generated by Minion.  It may be a source$/file or a target defined by a rule in the Makefile.
+_helpOnProperty = $(foreach w,$(patsubst .%,%,$(if $(findstring $].,$1),$(filter-out . %$],$(subst $],$] ,$1)))),$(foreach x,$(patsubst %.$w,%,$1),$(if $(call _info,$x inherits from: $(call _chain,$(filter-out |% %$],$(subst $[, |,$(filter %$],$x))))$/$/{$w} $(if $(call _hasProperty,$w,$x),is defined by:$/$/$(call _describeProp,$x,$w),is not defined!)),)$(if $(if $(call _fswap,_error,$(call _fswap,_error,$$(call _set,*err*,$$(or $$1,-)),$(value _error)),$(call get,$w,$x)),)$(*err*),Its evaluation results in an error:$/$(*err*),Its value is: $(call _qv,$(call get,$w,$x)))$/$/))
 _helpType = $(if $(if $(findstring $].,$1),$(filter-out . %$],$(subst $],$] ,$1))),Property,$(if $(_isInstance),$(if $(filter u%,$(flavor $(filter-out |% %$],$(subst $[, |,$(filter %$],$1))).inherit)),InvalidClass,Instance),$(if $(_isIndirect),Indirect,$(if $(_isAlias),Alias,$(if $(findstring s,$(flavor $1.inherit)),Class,Other)))))
 _inferIDs = $(if $2,$(foreach w,$1,$(or $(filter %$],$(patsubst %$(or $(suffix $(if $(filter %$],$w),$(call get,out,$w),$w)),.),%($w),$2)),$w)),$1)
 _info = $(info $1)
@@ -586,15 +586,15 @@ _lazy = $(subst $$,$(\e),$1)
 _namedArg1 = $(word 1,$(_namedArgs))
 _namedArgs = $(call _hashGet,$(call _argHash,$(patsubst $(_class)(%),%,$(_self))),$1)
 _noCollision = $(call _noCollision2,$1,$(sort $(foreach w,$(patsubst ./%,%,$(call get,out,$1)),$(word 2,$(filter $w,$(patsubst ./%,%,$(call get,out,$1)))))))
-_noCollision2 = $(if $2,$(call _error,$(subst $(\n) $(\n),$(\n),minion: Target collision; see minion.md for tips.$(\n)$(foreach w,$2,$(foreach x,$(foreach x,$1,$(if $(filter $w,$(patsubst ./%,%,$(call get,out,$x))),$x)),$(\n)    $x.out = $(call get,out,$x)$(\n))$(\n)))),$1)
+_noCollision2 = $(if $2,$(call _error,$(subst $/ $/,$/,minion: Target collision; see minion.md for tips.$/$(foreach w,$2,$(foreach x,$(foreach x,$1,$(if $(filter $w,$(patsubst ./%,%,$(call get,out,$x))),$x)),$/    $x.out = $(call get,out,$x)$/)$/))),$1)
 _outDirTree = $(subst /$(VOUTDIR),_,$(subst //,/_root_/,$(subst //,/,$(subst /../,/_../,$(subst /./,,$(subst /_,/__,$(subst /,//,$(VOUTDIR)$(_class)/$(dir $(if $(filter $1,$(call .,in)),$(if $(_isIndirect),,$(call .,<)),$(if $(filter %$],$1),$(call get,out,$1)))))))))))
 _outName = $(foreach w,$(word 1,$(or $(notdir $(if $(filter $1,$(call .,in)),$(if $(_isIndirect),$(subst *,_,$(subst ~,_,$(subst @,-,$(patsubst @%,%,$1)))),$(call .,<)),$(if $(filter %$],$1),$(call get,out,$1),$1))),$(_class))),$(or $(basename $w),$(_class))$(subst %,$(suffix $w),$2))
-_printfCmd = printf "%b" $(call _shellQuote,$(subst $(\n),\n,$(subst $(\t),\t,$(subst \,\\,$1))))
-_qesc = $(subst $(\n),$$($(\n)),$(subst \#,$$(\H),$(subst ",$$(\q),$(subst $$,$$$$,$1))))
+_printfCmd = printf "%b" $(call _shellQuote,$(subst $/,\n,$(subst $(\t),\t,$(subst \,\\,$1))))
+_qesc = $(subst $/,$$($/),$(subst \#,$$(\H),$(subst ",$$(\q),$(subst $$,$$$$,$1))))
 _qv = $(call _qvn,$1,')
-_qvn = $(if $(findstring $(\n),$1),$(subst $(\n),$(\n)$3  | ,$(\n)$1),$2$1$2)
-_rcr2 = @mkdir -p $(dir $1)$(\n)@> $1_tmp_$(\n)$(foreach w,$(call _group,$(filter-out $3,$2),$4),@$(call _printfCmd,$(foreach x,$(call _ungroup,$w),$(\n)$(call get,rule,$x)$(if $3,$(\n)*D-$x = $(filter $3,$(call _rollupOne,$x)))$(\n))) >> $1_tmp_$(\n))@$(call _printfCmd,$(subst endif$(\n)$(\n)if,else if,$(subst $(\n) $(\n),$(\n)$(\n),_cachedIDs = $(filter-out $3,$2)$(\n)$(foreach w,minionCache minionNoCache $('varLog),$(call _checkValue,$1,$($w),$$($w)))$(if $('globLog),$(call _checkValue,$1,$(wildcard $('globLog)),$$(wildcard $('globLog))))$(foreach w,$('shellLog),$(call _checkValue,$1,$(shell $(subst !1,!,$(subst !+,	,$(subst !0, ,$w)))),$$(shell $(subst !1,!,$(subst !+,	,$(subst !0, ,$w))))))))) >> $1_tmp_$(\n)@mv $1_tmp_ $1$(\n)
-_recipe = $(subst $(\e),$$,$(subst $$,$$$$,$(subst $(\t)$(\n),,$(subst $(\n),$(\n)	,	$1)$(\n))))
+_qvn = $(if $(findstring $/,$1),$(subst $/,$/$3  | ,$/$1),$2$1$2)
+_rcr2 = @mkdir -p $(dir $1)$/@> $1_tmp_$/$(foreach w,$(call _group,$(filter-out $3,$2),$4),@$(call _printfCmd,$(foreach x,$(call _ungroup,$w),$/$(call get,rule,$x)$(if $3,$/*D-$x = $(filter $3,$(call _rollupOne,$x)))$/)) >> $1_tmp_$/)@$(call _printfCmd,$(subst endif$/$/if,else if,$(subst $/ $/,$/$/,_cachedIDs = $(filter-out $3,$2)$/$(foreach w,minionCache minionNoCache $('varLog),$(call _checkValue,$1,$($w),$$($w)))$(if $('globLog),$(call _checkValue,$1,$(wildcard $('globLog)),$$(wildcard $('globLog))))$(foreach w,$('shellLog),$(call _checkValue,$1,$(shell $(subst !1,!,$(subst !+,	,$(subst !0, ,$w)))),$$(shell $(subst !1,!,$(subst !+,	,$(subst !0, ,$w))))))))) >> $1_tmp_$/@mv $1_tmp_ $1$/
+_recipe = $(subst $(\e),$$,$(subst $$,$$$$,$(subst $(\t)$/,,$(subst $/,$/	,	$1)$/)))
 _relpath = $(if $(filter /%,$2),$2,$(if $(filter ..,$(subst /, ,$1)),$(error _relpath: '..' in $1),$(or $(foreach w,$(filter %/%,$(word 1,$(subst /,/% ,$1))),$(call _relpath,$(patsubst $w,%,$1),$(if $(filter $w,$2),$(patsubst $w,%,$2),../$2))),$2)))
 _rollup = $(sort $(foreach w,$(filter %$],$1),$w $(call _rollupOne,$w)))
 _rollupEx = $(if $1,$(call _rollupEx,$(filter-out $3 $1,$(sort $(filter %$],$(call get,needs,$(filter-out $2,$1))) $(foreach w,$(filter $2,$1),$(value *D-$w)))),$2,$3 $1),$(filter-out $2,$3))
@@ -608,7 +608,7 @@ _ti+ = $(eval *traceLevel* := .$(*traceLevel*))
 _ti- = $(eval *traceLevel* := $(patsubst %.,%,$(*traceLevel*)))
 _tqv = $(call _qvn,$1,',$(_ti))
 _trace = $(foreach w,$1,$(call _info,_trace: $(if $(filter u%,$(flavor $w)),function $w not defined!,$(if $(findstring s,$(flavor TRACE*$w)),already traced $w,$(if $(filter $w,_trace _traceIn _traceOut _tqv _qv _qvn _ti+ _ti- _ti),CANNOT trace $w,$(if $(call _fset,TRACE*$w,$(value $w)),)$(if $(call _fset,$w,$$(_traceIn)$$(call _traceOut,$$0,$$(call TRACE*$w,$$1,$$2,$$3,$$4,$$5,$$6,$$7,$$8,$$9))),)tracing $w ...)))))
-_traceIn = $(foreach w,$(or $(lastword $(foreach w,1 2 3 4 5 6 7 8 9,$(if $(value $w),$w))),0),$(if $(call _info,$(_ti)($0$(if $(filter 0,$w),, )$(foreach x,$(wordlist 1,$w,1 2 3 4 5 6 7 8 9),$(if $(findstring $(\n),$(value $x)),$$$x,'$(value $x)'))) ->),)$(if $(_ti+),)$(if $(foreach x,$(wordlist 1,$w,1 2 3 4 5 6 7 8 9),$(if $(findstring $(\n),$(value $x)),$(call _info,$(_ti)$$$x:$(call _tqv,$(value $x))))),))
+_traceIn = $(foreach w,$(or $(lastword $(foreach w,1 2 3 4 5 6 7 8 9,$(if $(value $w),$w))),0),$(if $(call _info,$(_ti)($0$(if $(filter 0,$w),, )$(foreach x,$(wordlist 1,$w,1 2 3 4 5 6 7 8 9),$(if $(findstring $/,$(value $x)),$$$x,'$(value $x)'))) ->),)$(if $(_ti+),)$(if $(foreach x,$(wordlist 1,$w,1 2 3 4 5 6 7 8 9),$(if $(findstring $/,$(value $x)),$(call _info,$(_ti)$$$x:$(call _tqv,$(value $x))))),))
 _traceOut = $(if $(_ti-),)$(if $(call _info,$(_ti)($1) <- $(call _tqv,$2)),)$2
 _traverse = $(if $(word 1,$3),$(call _traverse,$1,$2,$(call $1,$2,$(word 1,$3)) $(wordlist 2,99999999,$3),$(filter-out $(word 1,$3),$4) $(word 1,$3)),$4)
 _ungroup = $(subst |1,|,$(subst |0, ,$1))
@@ -616,7 +616,7 @@ _uniq2 = $(if $1,$(word 1,$1)   $(call _uniq2,$(filter-out $(word 1,$1),$1)))
 _unique = $(filter %,$(subst ^c,^,$(subst ^p,%,$(call _uniq2,$(subst %,^p,$(subst ^,^c,$1))))))
 _var = $(if $(call _set,'varLog,$(sort $('varLog) $1)),)$($1)
 _varToIDs = $(foreach w,$(call _expand,$($1)),$(if $(filter %$],$w),$w,$(error $1 references unknown target '$w')))
-_vvEnc = .$(subst ',`,$(subst ",!`,$(subst `,!b,$(subst $$,!S,$(subst $(\n),!n,$(subst $(\t),!+,$(subst \#,!H,$(subst $2,!@,$(subst \,!B,$(subst !,!1,$1)))))))))).
+_vvEnc = .$(subst ',`,$(subst ",!`,$(subst `,!b,$(subst $$,!S,$(subst $/,!n,$(subst $(\t),!+,$(subst \#,!H,$(subst $2,!@,$(subst \,!B,$(subst !,!1,$1)))))))))).
 _walk = $(if $2,$(if $(findstring s,$(flavor $(word 1,$2).$1)),$2,$(call _walk,$1,$(call _chp+,$2))))
 _wildcard = $(if $(call _set,'globLog,$(sort $('globLog) $1)),)$(wildcard $1)
 get = $(foreach _self,$2,$(foreach _class,$(if $(findstring $[,$(_self)),$(or $(filter-out |%,$(subst $[, |,$(filter %$],$(_self)))),$(_E0)),$(if $(findstring $],$(_self)),$(_E0),_File)),$(call .,$1)))
